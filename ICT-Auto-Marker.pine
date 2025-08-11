@@ -1,0 +1,60 @@
+//@version=5
+indicator("ICT Auto-Marker - Clean Version", overlay=true, max_labels_count=100, max_lines_count=100)
+
+// ────────────────
+// Utility Functions
+// ────────────────
+isBullish(c) => close[c] > open[c]
+isBearish(c) => close[c] < open[c]
+
+// ────────────────
+// Order Blocks
+// ────────────────
+var float bullishOB_low = na
+var float bullishOB_high = na
+var float bearishOB_low = na
+var float bearishOB_high = na
+
+// Bullish OB: last red candle before strong up
+if isBearish(1) and close > high[1]
+    bullishOB_low := low[1]
+    bullishOB_high := high[1]
+
+// Bearish OB: last green candle before strong down
+if isBullish(1) and close < low[1]
+    bearishOB_low := low[1]
+    bearishOB_high := high[1]
+
+// Draw clean OB zones
+if not na(bullishOB_low)
+    box.new(bar_index[1], bullishOB_high, bar_index, bullishOB_low,
+        bgcolor=color.new(color.green, 85), extend=extend.right, border_color=color.green)
+if not na(bearishOB_low)
+    box.new(bar_index[1], bearishOB_high, bar_index, bearishOB_low,
+        bgcolor=color.new(color.red, 85), extend=extend.right, border_color=color.red)
+
+// ────────────────
+// Fair Value Gaps (FVG)
+// ────────────────
+fvg_bull = low[2] > high
+fvg_bear = high[2] < low
+
+if fvg_bull
+    box.new(bar_index[2], low[2], bar_index, high,
+        bgcolor=color.new(color.green, 90), extend=extend.right)
+if fvg_bear
+    box.new(bar_index[2], low, bar_index, high[2],
+        bgcolor=color.new(color.red, 90), extend=extend.right)
+
+// ────────────────
+// Liquidity Zones (Swing High/Low)
+// ────────────────
+swingHigh = ta.pivothigh(high, 5, 5)
+swingLow = ta.pivotlow(low, 5, 5)
+
+if not na(swingHigh)
+    line.new(bar_index[5], swingHigh, bar_index, swingHigh,
+        color=color.blue, extend=extend.right, style=line.style_dotted)
+if not na(swingLow)
+    line.new(bar_index[5], swingLow, bar_index, swingLow,
+        color=color.orange, extend=extend.right, style=line.style_dotted)
